@@ -1,10 +1,13 @@
 # Project Armory
 
+**Status:** The `main` branch works as a security-platform demo on a single Fedora VM.
+Remaining work includes dependency pinning, automated Delve ingestion checks, and complete resource limits for platform workloads.
+
 An Ansible-based reference architecture for a hardened, audit-ready platform
 on a single Fedora VM: k3s with OIDC authentication, OpenBao for secrets and
 PKI, Vault Secrets Operator, cert-manager and trust-manager for certificate
 issuance and CA distribution, Envoy Gateway (Gateway API edge), Keycloak as the identity
-provider, and Headlamp as the cluster UI. All components are open source.
+provider, Headlamp as the cluster UI, and Delve for audit search. All components are open source.
 It is built as a demonstration: one VM, one command, every credential
 generated and stored centrally, TLS on every path, and an audit trail for
 secret access.
@@ -12,6 +15,8 @@ secret access.
 A companion project (project-garrison) deploys an AI agent runtime against
 this platform's Keycloak; armory itself is the identity and secrets
 foundation.
+
+Project code uses the [MIT License](LICENSE). Third-party components retain their own licenses.
 
 ## Documentation
 
