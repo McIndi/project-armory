@@ -1,8 +1,12 @@
 ---
-# Bootstrap import of the `armory` realm. Import-oriented: creates the realm,
-# seed admin user, and admin group. Ongoing per-client config (e.g. the Headlamp
-# OIDC client and its groups claim mapper) is handled by the consuming role via
-# the Keycloak admin REST API, not here.
+# Bootstrap import of the `armory` realm. Import-oriented: creates the realm
+# and its groups. Ongoing per-client config (e.g. the Headlamp OIDC client and
+# its groups claim mapper) is handled by the consuming role via the Keycloak
+# admin REST API, not here.
+#
+# NOTE: this CR must not carry secrets. Anyone who can read the resource can
+# read its spec from etcd. Users and their passwords are created after the
+# import by realm_users.yml (admin REST), with passwords read from OpenBao.
 #
 # NOTE: deliberately does NOT declare `clientScopes`. Supplying that key makes
 # Keycloak skip creation of its built-in client scopes (profile, email, roles,
@@ -32,16 +36,3 @@ spec:
 {% for group_name in keycloak_realm_groups %}
       - name: {{ group_name }}
 {% endfor %}
-    users:
-      - username: {{ keycloak_realm_admin_username }}
-        enabled: true
-        emailVerified: true
-        email: {{ keycloak_realm_admin_email }}
-        firstName: {{ keycloak_realm_admin_first_name }}
-        lastName: {{ keycloak_realm_admin_last_name }}
-        groups:
-          - /{{ keycloak_admin_group }}
-        credentials:
-          - type: password
-            value: {{ _keycloak_realm_admin_password | to_json }}
-            temporary: false
