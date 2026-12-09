@@ -8,36 +8,38 @@ Orientation: [doc/architecture.md](doc/architecture.md). Commands:
 
 ## Execution model
 
-Everything runs inside the Vagrant VM; the repo is mounted at `/vagrant`.
+Everything runs on the Fedora VM (see [doc/hyperv-vm.md](doc/hyperv-vm.md));
+the repo is cloned at `~/project-armory`. From the workstation, reach it with
+`ssh armory`.
 Before any ansible command, source the environment:
 
 ```bash
-set -a; source /vagrant/.env; set +a
+set -a; source ~/project-armory/.env; set +a
 cd "${ARMORY_ANSIBLE_ROOT}"
 ```
 
 The `env_guard` role fails fast if this wasn't done. There is no
 `ansible.cfg`; all Ansible settings come from `ANSIBLE_*` vars in `.env`.
 
-## `vagrant ssh -c` quoting
+## `ssh armory "..."` quoting
 
 Quoting mistakes here are one of the most common time sinks during
 fact-finding. Rules that hold:
 
 - Use **double quotes** around the remote command:
-  `vagrant ssh -c "sudo k3s kubectl get pods -A"`.
+  `ssh armory "sudo k3s kubectl get pods -A"`.
 - Escape `$` as `\$` for anything that must expand **on the VM**, not the
-  host: `vagrant ssh -c "TOK=\$(...); echo \$TOK"`. Unescaped `$VAR`
-  is expanded by the host shell before vagrant ever runs.
+  host: `ssh armory "TOK=\$(...); echo \$TOK"`. Unescaped `$VAR`
+  is expanded by the host shell before ssh ever runs.
 - Avoid nesting single quotes inside jsonpath/jq expressions inside the
   double-quoted command; prefer `-o jsonpath={.status.phase}` (no quotes)
   or move complex pipelines into a heredoc/script on the VM.
 - Non-login shell: user-level PATH additions (e.g. `~/.local/bin`,
   where pip puts `ansible-lint`) are missing. Wrap with
   `bash -lc '...'` if a tool isn't found.
-- Long multi-step debugging: `vagrant ssh` interactively or write a script
-  to `/vagrant/` and execute it, instead of stacking escapes.
-- Each `vagrant ssh -c` has ~1–2s connection overhead; batch related
+- Long multi-step debugging: `ssh armory` interactively or write a script
+  to `~/project-armory/` on the VM and execute it, instead of stacking escapes.
+- Each `ssh` call has connection overhead; batch related
   commands with `;` into one call.
 
 ## Code conventions
@@ -82,7 +84,7 @@ yamllint -c .yamllint .
 ```
 
 The acceptance path for behavior changes is a fresh rebuild
-(`vagrant destroy -f && vagrant up`, then full `site.yml` + a second run for
+(rebuild the VM from a clean base or Hyper-V checkpoint, then full `site.yml` + a second run for
 idempotency + `readiness_check.yml`). There is no migration/upgrade support
 for existing deployments during development.
 

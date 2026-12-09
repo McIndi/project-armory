@@ -1,7 +1,6 @@
 log/hosts/*
 !log/hosts/.empty
 .images
-.vagrant
 
 log/*.log
 research/
@@ -10,5 +9,4 @@ ansible.cfg
 *.log
 backlog.md
 CLAUDE.md
-Vagrantfile
 ansible/.ansible/.lock

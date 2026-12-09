@@ -20,7 +20,7 @@ not in a role's defaults — role defaults are invisible to other roles.
 |---|---|---|
 | `ARMORY_ENV_SOURCED` | `armory2-env-loaded-v1` | Sentry checked by `env_guard`; do not change |
 | `ARMORY_LOG_NOLOG` | `false` | `true` disables `no_log` redaction (prints secrets; debugging only) |
-| `ARMORY_PROJECT_ROOT` | `/vagrant/project-armory` | Repo mount point in the VM; all paths derive from it |
+| `ARMORY_PROJECT_ROOT` | `${HOME}/project-armory` | Repo clone path on the VM; all paths derive from it |
 | `ARMORY_ANSIBLE_ROOT` | `${ARMORY_PROJECT_ROOT}/ansible` | Where playbooks run from |
 | `ARMORY_PUBLIC_DOMAIN` | `armory.local` | External domain; drives ingress hosts, PKI allowed domains, cert role names |
 | `ARMORY_PUBLIC_BASE_URL` | `https://armory.local` | Base URL consumed by OIDC redirect configuration |
@@ -30,9 +30,9 @@ not in a role's defaults — role defaults are invisible to other roles.
 | `ARMORY_EDGE_GATEWAY_IP` | empty | Optional explicit edge bind/probe IP override |
 | `ARMORY_EDGE_GATEWAY_INTERFACE` | empty | Optional interface override when explicit edge IP is unset |
 | `ARMORY_INTERNAL_PKI_ALLOWED_DOMAINS` | `svc.cluster.local` | DNS suffixes the internal PKI issuer may sign |
-| `VSO_CHART_PATH` | `/vagrant/project-armory/charts/vso-hardened` | Local hardened VSO chart (preferred for the demo) |
+| `VSO_CHART_PATH` | `${HOME}/project-armory/charts/vso-hardened` | Local hardened VSO chart (preferred for the demo) |
 | `VSO_CHART_REPO` / `VSO_CHART_NAME` / `VSO_CHART_VERSION` | empty | Alternative: published hardened chart coordinates |
-| `ANSIBLE_*` | see `.env.example` | Replaces `ansible.cfg` (inventory path, become, logging to `log/ansible.log`, `timer` callback, etc.) — the repo deliberately has no checked-in `ansible.cfg` because `/vagrant` is world-writable |
+| `ANSIBLE_*` | see `.env.example` | Replaces `ansible.cfg` (inventory path, become, logging to `log/ansible.log`, `timer` callback, etc.) — the repo deliberately has no checked-in `ansible.cfg` because Ansible ignores an `ansible.cfg` in a world-writable directory |
 
 ## group_vars/all.yml
 

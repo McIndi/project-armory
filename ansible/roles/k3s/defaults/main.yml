@@ -95,6 +95,12 @@ k3s_oidc_ca_secret_key: "OIDC_CA_PEM"
 # k3s kubeconfig path for API access
 k3s_kubeconfig_path: "/etc/rancher/k3s/k3s.yaml"
 
+# Group that can read the kubeconfig (mode 0640). Must be the unprivileged
+# login user's group, because kubernetes.core modules read `kubeconfig` as that
+# user before privilege escalation (see decision 0008). Defaults to the user
+# running ansible-playbook; override if that user's primary group differs.
+k3s_kubeconfig_group: "{{ lookup('ansible.builtin.env', 'USER') | default('armory', true) }}"
+
 # --- Phase 2: API-server audit logging (Delve k8s_audit feed) ----------------
 # Off by default to preserve the minimal/air-gapped default; group_vars flips it
 # on for dev. When enabled, the apiserver loads templates/audit-policy.yaml.j2
