@@ -65,6 +65,6 @@ Override example:
 - Installer download or execution fails.
   Action: verify outbound network access and DNS resolution.
 - API server not reachable remotely.
-  Action: if remote access is intentional, set `k3s_firewall_expose_api_server=true`; otherwise use `vagrant ssh` and the local kubeconfig on the VM.
+  Action: if remote access is intentional, set `k3s_firewall_expose_api_server=true`; otherwise use SSH to the VM and the local kubeconfig.
 - Traefik remains after disabling.
   Action: rerun role without check mode so cleanup command executes.

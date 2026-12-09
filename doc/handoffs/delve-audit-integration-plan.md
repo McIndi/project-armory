@@ -1,3 +1,5 @@
+Historical note: written for the earlier Vagrant/VirtualBox setup (user `vagrant`, /vagrant). Current setup: doc/hyperv-vm.md.
+
 # Implementation Plan — Delve Audit-Search Integration (Plan A: in-cluster role)
 
 Status: Phase 1 implemented & deployed (2026-06-30). Phase 3 (human SSO)

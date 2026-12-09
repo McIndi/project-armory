@@ -1,3 +1,5 @@
+Historical note: written for the earlier Vagrant/VirtualBox setup (user `vagrant`, /vagrant). Current setup: doc/hyperv-vm.md.
+
 # Handoff — Pod Resource Limits + Host Kernel Tuning
 
 Status: ready for implementation (handoff to Copilot)

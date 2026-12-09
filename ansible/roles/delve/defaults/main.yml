@@ -12,7 +12,7 @@ delve_work_dir: /opt/delve
 
 # Helm release (vendored chart under charts/delve, mirroring vso-hardened).
 delve_release_name: delve
-delve_chart_path: "{{ (lookup('ansible.builtin.env', 'ARMORY_PROJECT_ROOT') | default('/vagrant/project-armory', true)) }}/charts/delve"
+delve_chart_path: "{{ (lookup('ansible.builtin.env', 'ARMORY_PROJECT_ROOT') | default('/home/armory/project-armory', true)) }}/charts/delve"
 delve_helm_timeout_seconds: 300
 
 # Image. Track :latest in dev per decisions/0005; pinned to a digest at the
@@ -30,7 +30,7 @@ delve_image_pull_secrets: []
 # --- Local image build (buildah -> OCI archive -> k3s containerd import) -----
 delve_image_build_enabled: true
 delve_image_rebuild: "{{ lookup('ansible.builtin.env', 'ARMORY_DELVE_IMAGE_REBUILD') | default('false', true) | bool }}"
-delve_image_build_context: "{{ (lookup('ansible.builtin.env', 'ARMORY_PROJECT_ROOT') | default('/vagrant/project-armory', true)) }}/delve-armory-app"
+delve_image_build_context: "{{ (lookup('ansible.builtin.env', 'ARMORY_PROJECT_ROOT') | default('/home/armory/project-armory', true)) }}/delve-armory-app"
 # Pin the upstream base before any demo (mutable 'latest' otherwise).
 delve_base_image_tag: "{{ lookup('ansible.builtin.env', 'ARMORY_DELVE_BASE_TAG') | default('latest', true) }}"
 delve_image_archive_path: "{{ delve_work_dir }}/delve-armory-image.tar"

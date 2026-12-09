@@ -1,3 +1,5 @@
+Historical note: written for the earlier Vagrant/VirtualBox setup (user `vagrant`, /vagrant). Current setup: doc/hyperv-vm.md.
+
 # Handoff — Replace Root Token with Scoped Provisioner Token
 
 > **ARCHIVED — executed. Kept for history; do not follow as current

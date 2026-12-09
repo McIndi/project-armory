@@ -1,3 +1,5 @@
+Historical note: written for the earlier Vagrant/VirtualBox setup (user `vagrant`, /vagrant). Current setup: doc/hyperv-vm.md.
+
 # Handoff: Per-Role Users & Group-Based RBAC
 
 Status: in progress · Owner: Copilot · Validated: 2026-06-12
