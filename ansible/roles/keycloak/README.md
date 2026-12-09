@@ -10,8 +10,9 @@ OpenBao-backed DB credentials (synced via VSO) and a declarative bootstrap of th
 1. Ensures the `keycloak` namespace.
 2. Generates/persists credentials in OpenBao:
    - `secret/keycloak/db` — PostgreSQL `username`/`password` (VSO-synced).
-   - `secret/keycloak/realm-admin` — seed realm-admin password (Ansible-injected
-     into the realm import; never synced to a k8s Secret).
+   - `secret/keycloak/realm-admin` — seed realm-admin password (set in Keycloak
+     through the admin REST API after the import, never in the import CR;
+     mirrored to a k8s Secret by a VaultStaticSecret).
 3. Configures an OpenBao policy + Kubernetes auth role for VSO (DB secret only).
 4. Applies VaultConnection, VaultAuth, and a VaultStaticSecret that syncs the DB
    credentials into the `keycloak-db-secret` Secret (keys `username`/`password`).
@@ -22,8 +23,8 @@ OpenBao-backed DB credentials (synced via VSO) and a declarative bootstrap of th
 7. Applies the `Keycloak` custom resource (internal HTTPS only via the existing
    TLS secret flow, `http.httpEnabled: false`, `ingress.enabled: false`,
    `proxy.headers: xforwarded`, `hostname.strict: false`).
-8. Applies a `KeycloakRealmImport` for the `armory` realm (seed admin user, admin
-   group, groups protocol mapper). The Headlamp OIDC client is **not** created
+8. Applies a `KeycloakRealmImport` for the `armory` realm (groups and event
+   settings only; no users or credentials). The Headlamp OIDC client is **not** created
    here — the Headlamp role provisions it via the admin REST API.
 9. Applies an own `HTTPRoute` attached to the edge Gateway, plus a
    `BackendTLSPolicy` validating the re-encrypt hop against the mirrored
@@ -81,3 +82,43 @@ ansible-playbook playbooks/site.yml --tags keycloak_install
 - PostgreSQL has no backups configured (single-node dev/demo posture).
 - `KeycloakRealmImport` is bootstrap-oriented; ongoing per-client config is
   REST-driven by consumers.
+- Realm imports must not carry secrets. The `KeycloakRealmImport` spec is
+  readable by anyone with `get` on the resource, and Kubernetes does not treat
+  it as a Secret. Users, passwords and client secrets are set after the import
+  through the admin REST API (`realm_users.yml`), with values read from OpenBao.
+  See [decision 0010](../../../doc/decisions/0010-no-secrets-in-realm-import.md).
+
+## Cleaning up an existing install
+
+Installs built before this change have the seed admin password in the
+`KeycloakRealmImport` spec. Re-running the playbook does not remove it: the
+`kubernetes.core.k8s` merge patch never deletes keys that the new template
+omits. Run these steps once per existing install, in order. They are not
+automated.
+
+1. Delete the old CR so the plaintext leaves etcd, then re-run the playbook to
+   recreate it without credentials:
+
+   ```bash
+   sudo k3s kubectl delete keycloakrealmimport armory-realm -n keycloak
+   # then: ansible-playbook playbooks/site.yml --tags keycloak
+   ```
+
+   Deleting the CR does not delete the realm or its users. The recreated import
+   finds the realm in place and `realm_users.yml` leaves the existing admin
+   user alone.
+2. Rotate the realm admin password, because the old value was readable from the
+   CR. Run the rotator CronJob once by hand:
+
+   ```bash
+   sudo k3s kubectl create job --from=cronjob/keycloak-realm-admin-rotate \
+     rotate-now -n keycloak
+   sudo k3s kubectl logs -n keycloak job/rotate-now
+   sudo k3s kubectl delete job rotate-now -n keycloak
+   ```
+
+   The rotator writes the new password to OpenBao (`keycloak/realm-admin`) and
+   sets it in Keycloak. It needs `keycloak_realm_admin_rotation_enabled: true`
+   (the default).
+3. If your etcd is snapshotted or backed up, treat snapshots from before step 1
+   as holding the old password. Rotation in step 2 makes that password invalid.
