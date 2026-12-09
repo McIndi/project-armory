@@ -1,3 +1,5 @@
+Historical note: written for the earlier Vagrant/VirtualBox setup (user `vagrant`, /vagrant). Current setup: doc/hyperv-vm.md.
+
 # Handoff — Enable OpenBao Audit Device
 
 > **ARCHIVED — executed. Kept for history; do not follow as current
@@ -8,7 +10,7 @@ Scope: enable a `file` audit device in OpenBao, backed by a dedicated PVC, with
 host-driven log rotation and a readiness assertion. No other roles change.
 Preconditions: `site.yml` deploys and `readiness_check.yml` passes on main.
 Deployment model: **fresh rebuild only.** This is a demonstration environment;
-validation is performed on a clean a fresh VM rebuild followed
+validation is performed on a clean `vagrant destroy -f && vagrant up` followed
 by a full `site.yml` run. No migration path for existing deployments is needed
 or provided.
 Backlog ref: `backlog.md` → "Enable an OpenBao audit device".
@@ -162,7 +164,7 @@ ansible-lint -c .ansible-lint playbooks/site.yml roles/
 Final validation is a from-scratch rebuild (host, repo root):
 
 ```bash
-# rebuild the VM from a clean base (see doc/hyperv-vm.md)
+vagrant destroy -f && vagrant up
 ```
 
 Then inside the VM:

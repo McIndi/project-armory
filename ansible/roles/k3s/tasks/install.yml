@@ -43,6 +43,17 @@
       register: _k3s_install_script_download
       when: not k3s_binary.stat.exists
 
+    - name: Assert the kubeconfig group is not root
+      ansible.builtin.assert:
+        that:
+          - k3s_kubeconfig_group | length > 0
+          - k3s_kubeconfig_group != 'root'
+        fail_msg: >-
+          k3s_kubeconfig_group resolved to '{{ k3s_kubeconfig_group }}'. Run
+          ansible-playbook as the unprivileged login user (not with sudo), or
+          set k3s_kubeconfig_group to that user's group.
+      when: not k3s_binary.stat.exists
+
     - name: Run k3s install script
       ansible.builtin.command:
         cmd: /tmp/k3s-install.sh

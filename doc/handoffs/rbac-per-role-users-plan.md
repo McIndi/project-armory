@@ -1,3 +1,5 @@
+Historical note: written for the earlier Vagrant/VirtualBox setup (user `vagrant`, /vagrant). Current setup: doc/hyperv-vm.md.
+
 # Handoff: Per-Role Users & Group-Based RBAC
 
 Status: in progress · Owner: Copilot · Validated: 2026-06-12
@@ -172,7 +174,7 @@ keycloak role alongside the import.
   Backlog" row), `doc/configuration.md` (new vars), `doc/operations.md`
   (how to log in as each role to Headlamp/kubectl).
 - Full run: `ansible-playbook playbooks/site.yml` then
-  `playbooks/readiness_check.yml` green on the VM.
+  `playbooks/readiness_check.yml` green in the Vagrant VM.
 
 ## Verification recipe (all pieces)
 

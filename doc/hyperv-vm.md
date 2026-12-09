@@ -15,7 +15,8 @@ spec. The spec itself is in the [README](../README.md#virtual-machine-requiremen
 - A login user with passwordless `sudo`. `.env` sets `ANSIBLE_BECOME=True` with
   `ANSIBLE_BECOME_ASK_PASS=False`, so a sudo prompt makes tasks fail. The k3s
   kubeconfig is readable by that user's group (`k3s_kubeconfig_group`, default
-  `$USER`), so run `ansible-playbook` as that user, not as root.
+  the primary group of the user running `ansible-playbook`), so run it as that
+  user, not with `sudo`. The k3s install fails early if the group resolves to `root`.
 - Outbound internet from the VM: Fedora mirrors, `get.k3s.io`,
   `raw.githubusercontent.com`, `github.com`, Helm chart repositories, and the
   `ghcr.io`, `docker.io`, `quay.io` and `registry.k8s.io` image registries.

@@ -1,3 +1,5 @@
+Historical note: written for the earlier Vagrant/VirtualBox setup (user `vagrant`, /vagrant). Current setup: doc/hyperv-vm.md.
+
 # Handoff — Replace Root Token with Scoped Provisioner Token
 
 > **ARCHIVED — executed. Kept for history; do not follow as current
@@ -14,7 +16,7 @@ Preconditions: `site.yml` deploys and `readiness_check.yml` passes on main
 (including the audit-device work from
 `doc/handoffs/openbao-audit-device-handoff.md`).
 Deployment model: **fresh rebuild only.** Validation is a clean
-a fresh VM rebuild + full `site.yml`. No migration path for
+`vagrant destroy -f && vagrant up` + full `site.yml`. No migration path for
 existing deployments is needed or provided.
 Backlog ref: `backlog.md` → "Stop using the OpenBao root token…".
 
@@ -413,7 +415,7 @@ ansible-lint -c .ansible-lint playbooks/site.yml roles/
 Final validation is a from-scratch rebuild (host, repo root):
 
 ```bash
-# rebuild the VM from a clean base (see doc/hyperv-vm.md)
+vagrant destroy -f && vagrant up
 ```
 
 Then inside the VM:

@@ -1,3 +1,5 @@
+Historical note: written for the earlier Vagrant/VirtualBox setup (user `vagrant`, /vagrant). Current setup: doc/hyperv-vm.md.
+
 # Cutover Handoff — Keycloak Teardown + Final BeeAI Removal
 
 > **ARCHIVED — executed. Kept for history; do not follow as current
@@ -178,7 +180,7 @@ The playbook handles all ordering and dependencies. With `keycloak_enabled: true
 globally and BeeAI removed:
 
 ```bash
-cd ~/project-armory/ansible          # .env sourced → inventory + become auto
+cd /vagrant/project-armory/ansible          # .env sourced → inventory + become auto
 ansible-playbook --syntax-check playbooks/site.yml
 ansible-playbook playbooks/site.yml          # full converge: …→ vso → keycloak → headlamp → readiness
 ```
