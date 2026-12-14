@@ -1,3 +1,5 @@
+Historical note: written for the earlier Vagrant/VirtualBox setup (user `vagrant`, /vagrant). Current setup: doc/hyperv-vm.md.
+
 # 0008 - Staged `kubernetes.core` migration restores idempotency
 
 Status: accepted (stage plan approved 2026-06-17)

@@ -41,7 +41,7 @@ edge_gateway_class_name: armory
 edge_gateway_ip: "{{ lookup('ansible.builtin.env', 'ARMORY_EDGE_GATEWAY_IP') | default('', true) }}"
 edge_gateway_interface: "{{ lookup('ansible.builtin.env', 'ARMORY_EDGE_GATEWAY_INTERFACE') | default('', true) }}"
 edge_gateway_excluded_cidrs:
-  - 10.0.2.0/24
+  - 10.0.2.0/24  # old VirtualBox NAT range; harmless on Hyper-V
 edge_gateway_excluded_ifname_patterns:
   - '^lo$'
   - '^cni.*'

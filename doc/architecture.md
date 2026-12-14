@@ -7,8 +7,7 @@ posture see [security.md](security.md); for tunables see
 
 ## Overview
 
-Project Armory deploys a single-node Kubernetes platform on a Fedora VM
-(Vagrant) with centralized secrets, internal PKI, and OIDC identity. All
+Project Armory deploys a single-node Kubernetes platform on a Fedora VM with centralized secrets, internal PKI, and OIDC identity. All
 provisioning is Ansible, running locally inside the VM against `localhost`.
 
 Components and where they run:

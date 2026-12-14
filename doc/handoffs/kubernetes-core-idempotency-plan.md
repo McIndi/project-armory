@@ -1,3 +1,5 @@
+Historical note: written for the earlier Vagrant/VirtualBox setup (user `vagrant`, /vagrant). Current setup: doc/hyperv-vm.md.
+
 # Handoff: `kubernetes.core` Migration + Idempotency Restoration
 
 Status: **Stages 0–6 complete and validated** (all three causes closed, 2026-06-19).

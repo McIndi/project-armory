@@ -24,6 +24,7 @@ Project code uses the [MIT License](LICENSE). Third-party components retain thei
 |---|---|
 | [doc/architecture.md](doc/architecture.md) | Component map, role order, secrets flow, PKI/trust chain, OIDC topology |
 | [doc/operations.md](doc/operations.md) | Runbook: deploy, readiness, credentials, audit log, rotation, break-glass, teardown, troubleshooting |
+| [doc/hyperv-vm.md](doc/hyperv-vm.md) | Building the Fedora VM on Hyper-V: spec, creation, SSH, deploy, rebuild |
 | [doc/security.md](doc/security.md) | Credential model, TLS matrix, audit logging, demo-vs-production gaps |
 | [doc/configuration.md](doc/configuration.md) | `.env`, group_vars toggles, role-default override points |
 | [doc/decisions/](doc/decisions/) | Decision records (why things are the way they are) |
@@ -32,8 +33,8 @@ Project code uses the [MIT License](LICENSE). Third-party components retain thei
 ## Virtual machine requirements
 
 The platform is deployed by Ansible onto a single Fedora VM. How you create that
-VM is your choice; it must meet the following spec before you run
-`playbooks/site.yml`.
+VM is your choice (a Hyper-V walkthrough is in [doc/hyperv-vm.md](doc/hyperv-vm.md));
+it must meet the following spec before you run `playbooks/site.yml`.
 
 **Resources** (single control-plane node):
 
@@ -61,15 +62,18 @@ playbooks/site.yml`.
 ## Quickstart
 
 
+Build the VM first (see [doc/hyperv-vm.md](doc/hyperv-vm.md) for a Hyper-V
+walkthrough), clone this repo on it, and SSH in:
+
 ```bash
-vagrant up
-vagrant ssh
+ssh armory
+git clone https://github.com/McIndi/project-armory.git ~/project-armory   # first time only
 ```
 
 Inside the VM:
 
 ```bash
-cd /vagrant
+cd ~/project-armory
 # cp .env.example .env            # first time only; defaults work for the demo
 # Clean up log files (except .empty) from previous runs
 find ./log -type f ! -name ".empty" -delete
@@ -98,18 +102,18 @@ each value into a Kubernetes Secret, which is the easiest place to read it
 
 ```bash
 # Realm admin — the Headlamp login (username: admin)
-vagrant ssh -c "sudo k3s kubectl get secret -n keycloak keycloak-realm-admin -o jsonpath='{.data.password}' | base64 -d; echo"
+ssh armory "sudo k3s kubectl get secret -n keycloak keycloak-realm-admin -o jsonpath='{.data.password}' | base64 -d; echo"
 
 # Realm operator / viewer — also valid for OpenBao UI login
 # (username is printed with each password)
-vagrant ssh -c "TOK=\$(sudo ansible-vault decrypt --vault-password-file /opt/openbao/.vault-pass --output - /opt/openbao/provisioner-token.yml | python3 -c 'import sys,yaml;print(yaml.safe_load(sys.stdin)[\"provisioner_token\"])'); BAO=\$(sudo k3s kubectl get svc -n openbao openbao -o jsonpath='{.spec.clusterIP}'); for U in operator viewer; do echo \"==> \$U\"; sudo k3s kubectl run baoq-\$RANDOM --rm -i --restart=Never --image=curlimages/curl -n openbao --quiet -- -sk -H \"X-Vault-Token: \$TOK\" https://\$BAO:8200/v1/secret/data/keycloak/realm-users/\$U | python3 -c 'import sys,json;d=json.load(sys.stdin)[\"data\"][\"data\"];print(\"username:\",d[\"username\"]);print(\"password:\",d[\"password\"])'; done"
+ssh armory "TOK=\$(sudo ansible-vault decrypt --vault-password-file /opt/openbao/.vault-pass --output - /opt/openbao/provisioner-token.yml | python3 -c 'import sys,yaml;print(yaml.safe_load(sys.stdin)[\"provisioner_token\"])'); BAO=\$(sudo k3s kubectl get svc -n openbao openbao -o jsonpath='{.spec.clusterIP}'); for U in operator viewer; do echo \"==> \$U\"; sudo k3s kubectl run baoq-\$RANDOM --rm -i --restart=Never --image=curlimages/curl -n openbao --quiet -- -sk -H \"X-Vault-Token: \$TOK\" https://\$BAO:8200/v1/secret/data/keycloak/realm-users/\$U | python3 -c 'import sys,json;d=json.load(sys.stdin)[\"data\"][\"data\"];print(\"username:\",d[\"username\"]);print(\"password:\",d[\"password\"])'; done"
 
 # Keycloak master bootstrap admin — Keycloak admin console (/admin) only
-vagrant ssh -c "sudo k3s kubectl get secret -n keycloak keycloak-bootstrap-admin -o jsonpath='{.data.username}' | base64 -d; echo"
-vagrant ssh -c "sudo k3s kubectl get secret -n keycloak keycloak-bootstrap-admin -o jsonpath='{.data.password}' | base64 -d; echo"
+ssh armory "sudo k3s kubectl get secret -n keycloak keycloak-bootstrap-admin -o jsonpath='{.data.username}' | base64 -d; echo"
+ssh armory "sudo k3s kubectl get secret -n keycloak keycloak-bootstrap-admin -o jsonpath='{.data.password}' | base64 -d; echo"
 
 # Keycloak database credentials
-vagrant ssh -c "sudo k3s kubectl get secret -n keycloak keycloak-db-secret -o jsonpath='{.data.password}' | base64 -d; echo"
+ssh armory "sudo k3s kubectl get secret -n keycloak keycloak-db-secret -o jsonpath='{.data.password}' | base64 -d; echo"
 ```
 
 | Purpose | OpenBao path (source of truth) | k8s Secret (ns `keycloak`) |
@@ -223,8 +227,8 @@ To refresh the running app after code changes, either bump the image tag in
 `.env` or force a same-tag rebuild:
 
 ```bash
-vagrant ssh
-cd /vagrant/project-armory
+ssh armory
+cd ~/project-armory
 set -a; source .env; set +a
 
 # Option A: bump ARMORY_DELVE_IMAGE_TAG in .env, then deploy

@@ -25,7 +25,7 @@ synced the configured CA target Secret into the VSO namespace.
 The hardened chart lives at `charts/vso-hardened`. Configure via environment:
 
 ```bash
-VSO_CHART_PATH=/vagrant/project-armory/charts/vso-hardened   # local (preferred)
+VSO_CHART_PATH=${HOME}/project-armory/charts/vso-hardened   # local (preferred)
 # or a pinned published chart:
 VSO_CHART_REPO=...
 VSO_CHART_NAME=...
